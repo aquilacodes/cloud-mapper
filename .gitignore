@@ -1,3 +1,7 @@
 # Generated output lists internal resource names: never commit it
 *-inventory.md
 *-mindmap.html
+*-network.html
+*-network.mmd
+*-network.svg
+__pycache__/

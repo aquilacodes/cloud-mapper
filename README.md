@@ -1,6 +1,9 @@
 # AWS inventory mind map
 
-A read-only bash script that lists what is provisioned in an AWS account (Mumbai, `ap-south-1`, plus global services) and turns it into an interactive mind map.
+Read-only scripts that show what is provisioned in an AWS account (Mumbai, `ap-south-1`, plus global services):
+
+- `aws-inventory.sh` lists every resource and turns the list into an interactive mind map.
+- `aws-network-map.py` draws the network topology: VPCs, subnets, gateways and how traffic is routed.
 
 Every call it makes is a `describe`, `list` or `get`: nothing in the account is changed.
 
@@ -36,6 +39,26 @@ The second argument sets the output file: `./aws-inventory.sh prod my-file.md`.
 
 Services with nothing in them are left out. If your role is not allowed to read a service, that service is skipped.
 
+## Network topology
+
+`aws-network-map.py` draws the region's network as a diagram, using only EC2 `describe-*` calls.
+
+```bash
+python3 aws-network-map.py --profile prod      # writes prod-network.html and prod-network.mmd
+open prod-network.html                         # Linux: xdg-open
+```
+
+The page shows:
+
+- each VPC, with its subnets grouped as **public** (route to an internet gateway), **private** (internet through a NAT gateway) or **isolated** (no internet route)
+- what runs in each subnet (EC2 instances, load balancers, RDS, ECS tasks, Lambda, ElastiCache, EFS...), found from its network interfaces, and how many public IPs it has
+- arrows for where each subnet's route table sends traffic, labelled with the destinations: internet and NAT gateways, VPC endpoints, peering, transit gateways, VPNs, and dead (blackhole) routes
+- a table of security groups that accept inbound traffic from the whole internet, with anything other than HTTP/HTTPS highlighted
+
+Options: `--region` (default `ap-south-1`), `--out` (file name prefix), `--include-unused-default-vpc`.
+
+Needs Python 3.8 or later (standard library only). The page loads the Mermaid library from cdn.jsdelivr.net to draw the diagram; `prod-network.mmd` can also be rendered offline with `npx @mermaid-js/mermaid-cli -i prod-network.mmd -o prod-network.svg`.
+
 ## Exploring by hand
 
 ```bash
@@ -55,4 +78,4 @@ aws ec2 describe-instances \
 
 ## Do not commit the output
 
-`*-inventory.md` and `*-mindmap.html` list your account's internal names and account ID. They are in `.gitignore`. Keep them inside your organization, and render the mind map locally rather than on a public website.
+`*-inventory.md`, `*-mindmap.html` and the `*-network.*` files list your account's internal names, IP ranges and account ID. They are in `.gitignore`. Keep them inside your organization, and render the mind map locally rather than on a public website.
