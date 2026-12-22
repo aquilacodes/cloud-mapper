@@ -27,17 +27,23 @@ Options, set as environment variables:
 | Variable | Default      | Meaning                                         |
 |----------|--------------|-------------------------------------------------|
 | `REGION` | `ap-south-1` | Region to scan                                  |
-| `MAX`    | `25`         | Items listed per service before "...and N more" |
+| `JOBS`   | `10`         | AWS calls running at the same time               |
 
 The second argument sets the output file: `./aws-inventory.sh prod my-file.md`.
 
 ## What it scans
 
-**Global:** S3 buckets, CloudFront distributions, Route 53 hosted zones, IAM users and roles.
+Every resource is listed; nothing is cut off with "...and N more".
 
-**Region:** EC2 instances, Session Manager nodes, Auto Scaling groups, Lambda, ECS clusters and their services, EKS, Elastic Beanstalk, ECR, non-default VPCs, NAT gateways, load balancers, API Gateway (REST and HTTP/WebSocket), ACM certificates, RDS and Aurora, DynamoDB, ElastiCache, OpenSearch, EFS, SQS, SNS, Kinesis, Step Functions, EventBridge rules, and Secrets Manager secret names (never their values).
+1. **Service by service.** About 160 kinds of resource in the region, grouped as compute, containers, storage (S3, EBS volumes and snapshots, EFS, FSx, Backup), databases, networking, messaging, analytics and machine learning, security, monitoring and developer tools. Secrets and parameters are listed by name only, never their values.
+2. **Anything else.** Two AWS-wide indexes, the tagging API and Resource Explorer, are checked for resources in the region that step 1 did not cover. These appear under **Other resources**. The tagging API can include resources that were deleted recently.
+3. **Global services.** CloudFront, Route 53, IAM, CloudFront certificates and WAF, and S3 buckets in other regions.
 
-Services with nothing in them are left out. If your role is not allowed to read a service, that service is skipped.
+CloudFormation stacks and costs are not included.
+
+**Could not be read** in the mind map lists every call that failed and why, for example `no permission`. A service that appears in neither place has nothing in it, or was never switched on.
+
+Resource Explorer finds untagged resources in services the script does not know about. If it is not set up in the account, the script says so under **Could not be read**, and an administrator can turn it on for free.
 
 ## Network topology
 
